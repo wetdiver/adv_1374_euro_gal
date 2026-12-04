@@ -28,6 +28,13 @@ async function loadGallery(): Promise<PublicProfile[]> {
   }));
 }
 
+function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([
+    p,
+    new Promise<T>((_, reject) => setTimeout(() => reject(new Error(`timed out after ${ms}ms`)), ms)),
+  ]);
+}
+
 export default async function Home() {
   await connection(); // always render fresh (signed photo links expire)
 
@@ -42,7 +49,19 @@ export default async function Home() {
     );
   }
 
-  const members = await loadGallery();
+  let members: PublicProfile[];
+  try {
+    members = await withTimeout(loadGallery(), 8000);
+  } catch (err) {
+    // Keep the page up (and the host's health check green) even if Supabase
+    // is unreachable or the schema hasn't been run yet. The cause is logged.
+    console.error("[gallery] could not load members:", err);
+    return (
+      <main className="container">
+        <div className="empty">The gallery is temporarily unavailable. Please try again soon.</div>
+      </main>
+    );
+  }
 
   return (
     <main className="container">

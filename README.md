@@ -49,6 +49,10 @@ npm run dev     # http://localhost:3000
 - Start command: `npm start` (listens on `$PORT`, default 3000).
 - Add the environment variables above in the hosting settings, then redeploy (the `NEXT_PUBLIC_*` values are read at build time).
 
+- Health check URL (if the host asks for one): `/api/health`. It always answers 200 and doesn't touch Supabase.
+- If the gallery says "temporarily unavailable", open the Runtime Logs and look for a `[gallery]` line. It usually means `supabase/schema.sql` hasn't been run yet or a key is wrong.
+- GoDaddy's own `DB_*` variables aren't used by this app and can stay as they are.
+
 If the host can't run `next start`, tell us: the fallback plan is a small Node + Express server with the same Supabase setup.
 
 ## Security notes
